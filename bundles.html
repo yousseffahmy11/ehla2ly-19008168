@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ehla2ly - Bundles & offers</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top-header">
+    <a href="index.html" class="brand">Ehla2ly</a>
+    <div class="top-links">
+      <a href="services.html">Services</a>
+      <a href="booking.html">Book Slot</a>
+      <a href="reviews.html">Reviews</a>
+      <a href="index.html">‹ Back</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <h1>Bundles & offers</h1>
+    <p class="muted" style="margin-bottom: 10px;">A fresh cut. A better deal.</p>
+
+    <input type="text" value="New Cairo, Egypt" readonly>
+
+    <div class="pill-group">
+      <button class="pill active" onclick="filterOffers('all', this)">All offers</button>
+      <button class="pill" onclick="filterOffers('bundle', this)">Bundles</button>
+      <button class="pill" onclick="filterOffers('first', this)">First visit</button>
+    </div>
+
+    <div class="hero-card offer-card" data-type="bundle">
+      <span class="badge">FEATURED BUNDLE • SAVE 100 EGP</span>
+      <h2 style="margin-top: 8px;">The complete refresh</h2>
+      <p><b>Haircut + beard trim</b></p>
+      <p class="muted">Beky Barber • 50 minutes</p>
+      <div class="row-between" style="margin: 10px 0;">
+        <h3>450EGP Total</h3>
+        <span class="muted" style="text-decoration: line-through;">Regularly 550EGP</span>
+      </div>
+      <p class="muted">Includes consultation, haircut, beard shaping and styling.</p>
+      <button class="btn-red" style="width: 100%;" onclick="selectBundle('The complete refresh', 450)">Choose bundle</button>
+    </div>
+
+    <div class="card offer-card" data-type="first">
+      <span class="badge">FIRST VISIT</span>
+      <h3 style="margin-top: 8px;">20% off your first haircut</h3>
+      <p class="muted">Hesham Rabie • New customers only</p>
+      <div class="row-between" style="margin: 8px 0;">
+        <b>250EGP with code WELCOME20</b>
+        <span class="muted">Usually 300EGP</span>
+      </div>
+      <button class="btn-navy-outline" style="width: 100%;" onclick="selectBundle('First Haircut Offer', 300)">Choose bundle</button>
+    </div>
+
+    <div class="card offer-card" data-type="bundle">
+      <h3>Father & son cut</h3>
+      <p class="muted">Mohamed & Ramy • Two haircuts • 60 minutes</p>
+      <div class="row-between" style="margin: 8px 0;">
+        <b>500EGP total</b>
+        <span class="muted">Save 100EGP</span>
+      </div>
+      <p class="muted">One adult + one child under 12. Same visit.</p>
+      <button class="btn-navy-outline" style="width: 100%;" onclick="selectBundle('Father & son cut', 500)">Choose bundle</button>
+    </div>
+
+    <div class="card offer-card" data-type="bundle" style="opacity: 0.6;">
+      <h3>Summer Student Deal (Expired)</h3>
+      <p class="muted">Beky Barber • 200EGP</p>
+      <button class="btn-red" disabled style="width: 100%;">Offer Ended</button>
+    </div>
+
+    <div class="card">
+      <h3>Booking Summary & Promo Code</h3>
+      <p>Selected Bundle: <b id="bundleName">The complete refresh</b></p>
+      <p style="margin: 6px 0;">Total Price: <b id="bundlePrice">450</b> EGP</p>
+
+      <label>Promo Code (Try: GIU20 or WELCOME20):</label>
+      <input type="text" id="promoInput" placeholder="Enter promo code...">
+      <p id="promoMsg"></p>
+
+      <button class="btn-red" onclick="applyPromo()">Apply</button>
+      <button class="btn-navy-outline" onclick="removePromo()">Remove</button>
+      <a href="booking.html" class="btn-navy-outline">Proceed to Book →</a>
+    </div>
+  </div>
+
+  <footer>Feature 6: Bundles & Offers — Hamza Heebah (ID: 19002219)</footer>
+
+  <nav class="bottom-nav">
+    <a href="index.html">Home</a>
+    <a href="search.html">Explore</a>
+    <a href="appointments.html">Bookings</a>
+    <a href="bundles.html" class="active">Offers</a>
+  </nav>
+
+  <script>
+    let bundleName = "The complete refresh";
+    let basePrice = 450;
+    let currentPrice = 450;
+
+    function filterOffers(type, btn) {
+      document.querySelectorAll(".pill-group .pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".offer-card").forEach(card => {
+        card.style.display = (type === "all" || card.dataset.type === type) ? "block" : "none";
+      });
+    }
+
+    function updateSummary() {
+      document.getElementById("bundleName").textContent = bundleName;
+      document.getElementById("bundlePrice").textContent = currentPrice;
+      localStorage.setItem("ehla2ly_draft", JSON.stringify({
+        shop: "Beky Barber", services: bundleName, barber: "Any Barber", total: currentPrice
+      }));
+    }
+
+    function selectBundle(name, price) {
+      bundleName = name;
+      basePrice = price;
+      currentPrice = price;
+      document.getElementById("promoInput").value = "";
+      document.getElementById("promoMsg").textContent = "";
+      updateSummary();
+    }
+
+    function applyPromo() {
+      const code = document.getElementById("promoInput").value.trim().toUpperCase();
+      const msg = document.getElementById("promoMsg");
+
+      if (code === "GIU20" || code === "WELCOME20") {
+        currentPrice = Math.round(basePrice * 0.8);
+        msg.className = "success";
+        msg.textContent = `Code ${code} applied! 20% discount added.`;
+        updateSummary();
+      } else {
+        msg.className = "error";
+        msg.textContent = "Invalid promo code";
+      }
+    }
+
+    function removePromo() {
+      currentPrice = basePrice;
+      document.getElementById("promoInput").value = "";
+      document.getElementById("promoMsg").textContent = "";
+      updateSummary();
+    }
+
+    updateSummary();
+  </script>
+</body>
+</html>
