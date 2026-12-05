@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ehla2ly - Customer reviews</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top-header">
+    <a href="index.html" class="brand">Ehla2ly</a>
+    <div class="top-links">
+      <a href="services.html">Services</a>
+      <a href="booking.html">Book Slot</a>
+      <a href="reviews.html">Reviews</a>
+      <a href="services.html">‹ Back</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <h1>Customer reviews</h1>
+    <p class="muted" style="margin-bottom: 12px;">Beky Barber</p>
+
+    <div class="card">
+      <div class="row-between">
+        <h2>4.8 / 5</h2>
+        <span style="color:#1b365d; font-size: 20px;">★★★★★</span>
+      </div>
+      <p class="muted">Based on 128 customer reviews</p>
+      <p class="muted" style="margin-top: 6px;">5 stars: 104 reviews • 4 stars: 18 reviews • 3 stars & below: 6 reviews</p>
+    </div>
+
+    <div class="card">
+      <h3>Write a review</h3>
+      <label>Star Rating:</label>
+      <select id="starInput">
+        <option value="">-- Select Stars --</option>
+        <option value="5">5 Stars ★★★★★</option>
+        <option value="4">4 Stars ★★★★</option>
+        <option value="3">3 Stars ★★★</option>
+        <option value="2">2 Stars ★★</option>
+        <option value="1">1 Star ★</option>
+      </select>
+
+      <label>Comment:</label>
+      <textarea id="commentInput" rows="3" placeholder="Share your haircut experience..."></textarea>
+
+      <p id="errorMsg" class="error"></p>
+      <button class="btn-red" style="width: 100%;" onclick="addReview()">Write a review</button>
+    </div>
+
+    <div class="pill-group">
+      <button class="pill active" onclick="filterReviews('all', this)">All reviews</button>
+      <button class="pill" onclick="filterReviews('5', this)">5 Stars</button>
+      <button class="pill" onclick="filterReviews('Haircut', this)">Haircuts</button>
+      <button class="pill" onclick="filterReviews('Beard', this)">Beard</button>
+    </div>
+
+    <div id="reviewsBox"></div>
+  </div>
+
+  <footer>Feature 5: Customer Reviews — Ragy Wessam (ID: 19002672)</footer>
+
+  <nav class="bottom-nav">
+    <a href="index.html">Home</a>
+    <a href="search.html" class="active">Explore</a>
+    <a href="appointments.html">Bookings</a>
+    <a href="bundles.html">Offers</a>
+  </nav>
+
+  <script>
+    const reviews = [
+      { name: "Jordan M.", date: "Jun 12, 2026", stars: 5, tag: "Haircut • Mohamed", comment: "Mohamed listened to what I wanted and nailed the fade. Clean shop and right on time." },
+      { name: "Taylor R.", date: "Jun 8, 2026", stars: 5, tag: "Haircut + beard • Ahmed", comment: "Great attention to detail. The haircut and beard bundle is really good value." },
+      { name: "Chris L.", date: "Jun 5, 2026", stars: 4, tag: "Haircut • Mohamed", comment: "Friendly team and a sharp cut. Had a short wait, but I would book again." }
+    ];
+
+    function renderReviews(list) {
+      const box = document.getElementById("reviewsBox");
+      box.innerHTML = "";
+      if (list.length === 0) {
+        box.innerHTML = "<p>No reviews yet</p>";
+        return;
+      }
+      list.forEach(r => {
+        box.innerHTML += `
+          <div class="card">
+            <div class="row-between">
+              <b>${r.name}</b>
+              <span class="muted">${r.date}</span>
+            </div>
+            <p style="color:#1b365d; margin: 4px 0;">${"★".repeat(r.stars)} • Verified visit</p>
+            <p>${r.comment}</p>
+            <p class="muted" style="margin-top: 6px;">${r.tag}</p>
+          </div>
+        `;
+      });
+    }
+
+    function addReview() {
+      const stars = document.getElementById("starInput").value;
+      const comment = document.getElementById("commentInput").value.trim();
+      const err = document.getElementById("errorMsg");
+      err.textContent = "";
+
+      if (!stars) {
+        err.textContent = "Please select a star rating";
+        return;
+      }
+      if (!comment) {
+        err.textContent = "Please write a short review";
+        return;
+      }
+
+      reviews.unshift({
+        name: "Student User",
+        date: "Today",
+        stars: Number(stars),
+        tag: "Haircut • Verified",
+        comment: comment
+      });
+      document.getElementById("starInput").value = "";
+      document.getElementById("commentInput").value = "";
+      renderReviews(reviews);
+    }
+
+    function filterReviews(type, btn) {
+      document.querySelectorAll(".pill-group .pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+
+      if (type === "all") renderReviews(reviews);
+      else if (type === "5") renderReviews(reviews.filter(r => r.stars === 5));
+      else renderReviews(reviews.filter(r => r.tag.toLowerCase().includes(type.toLowerCase())));
+    }
+
+    renderReviews(reviews);
+  </script>
+</body>
+</html>
