@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ehla2ly - My appointments</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top-header">
+    <a href="index.html" class="brand">Ehla2ly</a>
+    <div class="top-links">
+      <a href="services.html">Services</a>
+      <a href="booking.html">Book Slot</a>
+      <a href="reviews.html">Reviews</a>
+      <a href="index.html">‹ Back</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <h1>My appointments</h1>
+    <p class="muted" style="margin-bottom: 10px;">Your next visit, sorted</p>
+
+    <div class="pill-group">
+      <button class="pill active" id="tabUpcoming" onclick="showTab('upcoming', this)">Upcoming</button>
+      <button class="pill" id="tabPast" onclick="showTab('past', this)">Past</button>
+      <button class="pill" id="tabCancelled" onclick="showTab('cancelled', this)">Cancelled</button>
+    </div>
+
+    <div id="cancelPopup" class="popup-box" style="display:none;">
+      <h3>Cancel</h3>
+      <p style="margin: 10px 0;">Are you sure you want to cancel?</p>
+      <button class="btn-red" onclick="confirmCancelYes()">Yes</button>
+      <button class="btn-navy-outline" onclick="closeCancelPopup()">No</button>
+    </div>
+
+    <div id="directionsPopup" class="popup-box" style="display:none;">
+      <div class="row-between">
+        <h3>Directions For Beky Barber</h3>
+        <button class="pill" onclick="document.getElementById('directionsPopup').style.display='none'">Close</button>
+      </div>
+      <p class="muted" style="margin: 8px 0;">South Teseen Street, near New Cairo Government Office & Al Diyar Compound, 5th Settlement, Cairo.</p>
+      <a href="https://maps.google.com/?q=South+Teseen+New+Cairo" target="_blank" class="text-link">Open Location in Google Maps →</a>
+    </div>
+
+    <p id="msgBox" class="error"></p>
+    <div id="appointmentsBox"></div>
+
+    <div class="hero-card">
+      <h4>Plans changed?</h4>
+      <p class="muted">Cancel for free before 24 hours prior to your visit. After that, the shop's late-cancellation policy applies.</p>
+    </div>
+
+    <div class="card">
+      <h4>Before your visit</h4>
+      <ul class="muted" style="margin: 8px 0 12px 20px;">
+        <li>Arrive 5 minutes early.</li>
+        <li>Bring a reference photo for your preferred style.</li>
+        <li>Contact the shop if you're running late.</li>
+      </ul>
+      <button class="btn-navy-outline" style="width: 100%;" onclick="document.getElementById('directionsPopup').style.display='block'">Get directions</button>
+    </div>
+  </div>
+
+  <footer>Feature 4: My Appointments — Seif Farrag (ID: 19008039)</footer>
+
+  <nav class="bottom-nav">
+    <a href="index.html">Home</a>
+    <a href="search.html">Explore</a>
+    <a href="appointments.html" class="active">Bookings</a>
+    <a href="bundles.html">Offers</a>
+  </nav>
+
+  <script>
+    let pendingCancelIndex = null;
+
+    const defaultBooking = [{
+      id: "#CC1042", shop: "Beky Barber", barber: "Mohamed",
+      services: "Haircut", date: "Thursday, June 18", time: "10:30 AM",
+      total: 300, status: "CONFIRMED"
+    }];
+
+    const pastList = [{
+      id: "#CC0988", shop: "Mohamed & Ramy", barber: "Ramy",
+      services: "Haircut + Beard", date: "November 10, 2026", time: "4:00 PM",
+      total: 350, status: "COMPLETED"
+    }];
+
+    function getAllBookings() {
+      const saved = JSON.parse(localStorage.getItem("ehla2ly_bookings"));
+      return saved && saved.length > 0 ? saved : defaultBooking;
+    }
+
+    function showTab(type, btn) {
+      if (btn) {
+        document.querySelectorAll(".pill-group .pill").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+      }
+
+      const box = document.getElementById("appointmentsBox");
+      box.innerHTML = "";
+      const all = getAllBookings();
+      let data = [];
+
+      if (type === "upcoming") data = all.filter(b => b.status === "CONFIRMED");
+      if (type === "cancelled") data = all.filter(b => b.status === "Cancelled");
+      if (type === "past") data = pastList;
+
+      if (data.length === 0) {
+        box.innerHTML = `<p class="muted" style="margin: 12px 0;">You have no ${type} appointments</p>`;
+        return;
+      }
+
+      data.forEach((b) => {
+        const realIndex = all.findIndex(item => item.id === b.id);
+        box.innerHTML += `
+          <div class="card">
+            <div class="row-between">
+              <span class="badge">${b.status}</span>
+              <span class="muted">Booking ${b.id}</span>
+            </div>
+            <h3 style="margin-top: 8px;">${b.date}</h3>
+            <p class="muted">${b.time} • 30 minutes</p>
+            <h4 style="margin-top: 8px;">${b.shop}</h4>
+            <div class="row-between" style="margin: 6px 0;">
+              <span>${b.services} with ${b.barber}</span>
+              <b>${b.total}EGP</b>
+            </div>
+            ${type === "upcoming" ? `
+              <button class="btn-red" style="width:100%;" onclick="reschedule(${realIndex})">Reschedule</button>
+              <button class="btn-navy-outline" style="width:100%;" onclick="openCancelPopup(${realIndex})">Cancel appointment</button>
+            ` : ""}
+          </div>
+        `;
+      });
+    }
+
+    function openCancelPopup(index) {
+      pendingCancelIndex = index;
+      document.getElementById("cancelPopup").style.display = "block";
+    }
+
+    function closeCancelPopup() {
+      pendingCancelIndex = null;
+      document.getElementById("cancelPopup").style.display = "none";
+    }
+
+    function confirmCancelYes() {
+      if (pendingCancelIndex !== null) {
+        const list = getAllBookings();
+        list[pendingCancelIndex].status = "Cancelled";
+        localStorage.setItem("ehla2ly_bookings", JSON.stringify(list));
+      }
+      closeCancelPopup();
+      showTab("upcoming", document.getElementById("tabUpcoming"));
+    }
+
+    function reschedule(index) {
+      const newTime = prompt("Enter a new time slot (e.g., 3:00 PM). Note: 12:00 PM is already booked:");
+      if (!newTime) return;
+      if (newTime.trim().toUpperCase() === "12:00 PM") {
+        document.getElementById("msgBox").textContent = "Slot is no longer available";
+        return;
+      }
+      document.getElementById("msgBox").textContent = "";
+      const list = getAllBookings();
+      list[index].time = newTime.trim();
+      localStorage.setItem("ehla2ly_bookings", JSON.stringify(list));
+      showTab("upcoming", document.getElementById("tabUpcoming"));
+    }
+
+    showTab("upcoming", document.getElementById("tabUpcoming"));
+  </script>
+</body>
+</html>
