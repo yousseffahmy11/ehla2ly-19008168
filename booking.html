@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ehla2ly - Choose a time</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top-header">
+    <a href="index.html" class="brand">Ehla2ly</a>
+    <div class="top-links">
+      <a href="services.html">Services</a>
+      <a href="booking.html">Book Slot</a>
+      <a href="reviews.html">Reviews</a>
+      <a href="services.html">‹ Back</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <h1>Choose a time</h1>
+    <p class="muted" style="margin-bottom: 12px;">Book your visit</p>
+
+    <div class="card" id="summaryBox"></div>
+
+    <h3>1. Pick a date</h3>
+    <input type="date" id="dateInput" onchange="checkDate()">
+    <p id="dateError" class="error"></p>
+
+    <h3>2. Pick a time</h3>
+    <p class="muted">Morning</p>
+    <div class="pill-group">
+      <button type="button" class="pill slot-btn" onclick="pickSlot(this, '9:00 AM')">9:00 AM</button>
+      <button type="button" class="pill slot-btn" onclick="pickSlot(this, '10:00 AM')">10:00 AM</button>
+      <button type="button" class="pill slot-btn" onclick="pickSlot(this, '10:30 AM')">10:30 AM</button>
+    </div>
+
+    <p class="muted">Afternoon</p>
+    <div class="pill-group">
+      <button type="button" class="pill" disabled style="opacity:0.5;">12:00 PM (Booked)</button>
+      <button type="button" class="pill slot-btn" onclick="pickSlot(this, '1:30 PM')">1:30 PM</button>
+      <button type="button" class="pill slot-btn" onclick="pickSlot(this, '3:00 PM')">3:00 PM</button>
+    </div>
+
+    <h3 style="margin-top: 16px;">3. Review your booking</h3>
+    <div class="card">
+      <label>Full Name:</label>
+      <input type="text" id="nameInput" placeholder="Enter your name">
+
+      <label>Phone Number (11 digits):</label>
+      <input type="text" id="phoneInput" placeholder="01012345678">
+
+      <div class="row-between" style="margin: 8px 0;">
+        <span>Pay at the shop</span>
+        <b id="reviewPrice">300EGP</b>
+      </div>
+      <p class="muted">Free cancellation up to 24 hours before your visit.</p>
+      <p id="formError" class="error"></p>
+      <p id="confirmMsg" class="success"></p>
+      <button class="btn-red" style="width: 100%;" onclick="confirmBooking()">Confirm appointment</button>
+    </div>
+  </div>
+
+  <footer>Feature 3: Time Slot Booking — John Daniel (ID: 19002897)</footer>
+
+  <nav class="bottom-nav">
+    <a href="index.html">Home</a>
+    <a href="search.html" class="active">Explore</a>
+    <a href="appointments.html">Bookings</a>
+    <a href="bundles.html">Offers</a>
+  </nav>
+
+  <script>
+    let chosenSlot = "";
+    const draft = JSON.parse(localStorage.getItem("ehla2ly_draft")) || {
+      shop: "Beky Barber", services: "Haircut", barber: "Mohamed", total: 300
+    };
+
+    document.getElementById("summaryBox").innerHTML = `
+      <h3>${draft.shop}</h3>
+      <p class="muted">${draft.services} • 30 min • ${draft.barber}</p>
+      <div class="row-between" style="margin-top: 8px;">
+        <span>Service total</span>
+        <b>${draft.total}EGP</b>
+      </div>
+    `;
+    document.getElementById("reviewPrice").textContent = draft.total + "EGP";
+
+    function checkDate() {
+      const val = document.getElementById("dateInput").value;
+      const today = new Date().toISOString().split("T")[0];
+      document.getElementById("dateError").textContent =
+        val < today ? "Please choose today or a future date" : "";
+    }
+
+    function pickSlot(btn, time) {
+      document.querySelectorAll(".slot-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      chosenSlot = time;
+    }
+
+    function confirmBooking() {
+      const dateVal = document.getElementById("dateInput").value;
+      const nameVal = document.getElementById("nameInput").value.trim();
+      const phoneVal = document.getElementById("phoneInput").value.trim();
+      const today = new Date().toISOString().split("T")[0];
+      const err = document.getElementById("formError");
+      err.textContent = "";
+
+      if (!dateVal || !chosenSlot || !nameVal || !phoneVal) {
+        err.textContent = "Please fill in all required fields";
+        return;
+      }
+      if (dateVal < today) {
+        err.textContent = "Please choose today or a future date";
+        return;
+      }
+      if (phoneVal.length < 11 || isNaN(phoneVal)) {
+        err.textContent = "Enter a valid phone number";
+        return;
+      }
+
+      const bookingId = "#TT-" + Math.floor(100 + Math.random() * 900);
+      const list = JSON.parse(localStorage.getItem("ehla2ly_bookings")) || [];
+      list.push({
+        id: bookingId, shop: draft.shop, barber: draft.barber,
+        services: draft.services, date: dateVal, time: chosenSlot,
+        total: draft.total, status: "CONFIRMED"
+      });
+      localStorage.setItem("ehla2ly_bookings", JSON.stringify(list));
+
+      document.getElementById("confirmMsg").textContent =
+        Appointment confirmed! Booking ID: ${bookingId};
+    }
+  </script>
+</body>
+</html>
