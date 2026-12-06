@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ehla2ly - Services & barbers</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top-header">
+    <a href="index.html" class="brand">Ehla2ly</a>
+    <div class="top-links">
+      <a href="services.html">Services</a>
+      <a href="booking.html">Book Slot</a>
+      <a href="reviews.html">Reviews</a>
+      <a href="search.html">‹ Back</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <h1>Services & barbers</h1>
+    <p class="muted" style="margin-bottom: 12px;">Build your appointment</p>
+
+    <div class="card">
+      <h3>Beky Barber</h3>
+      <p class="muted">☆ 4.8 (128 reviews) • 0.8 mi away • South Teseen</p>
+      <p style="margin-top: 8px;"><a href="reviews.html" class="text-link">View customer reviews →</a></p>
+    </div>
+
+    <h3>1. Select a service</h3>
+    <div class="pill-group">
+      <button class="pill active" onclick="filterServices('all', this)">All services</button>
+      <button class="pill" onclick="filterServices('haircut', this)">Haircuts</button>
+      <button class="pill" onclick="filterServices('beard', this)">Beard</button>
+    </div>
+
+    <div class="card service-item" data-cat="haircut">
+      <div class="row-between">
+        <label><input type="checkbox" class="srv" data-name="Haircut" data-price="300" onchange="updateTotal()" style="width:auto;"> <b>Haircut</b></label>
+        <b>300EGP</b>
+      </div>
+      <p class="muted">Consultation, cut & styling • 30 min</p>
+    </div>
+
+    <div class="card service-item" data-cat="beard">
+      <div class="row-between">
+        <label><input type="checkbox" class="srv" data-name="Beard trim" data-price="200" onchange="updateTotal()" style="width:auto;"> <b>Beard trim</b></label>
+        <b>200EGP</b>
+      </div>
+      <p class="muted">Shape, trim & finish • 20 min</p>
+    </div>
+
+    <div class="card service-item" data-cat="all">
+      <div class="row-between">
+        <label><input type="checkbox" class="srv" data-name="Haircut + beard" data-price="450" onchange="updateTotal()" style="width:auto;"> <b>Haircut + beard</b></label>
+        <b>450EGP</b>
+      </div>
+      <p class="muted">Complete grooming • 50 min</p>
+    </div>
+
+    <h3 style="margin-top: 16px;">2. Choose your barber</h3>
+    <div class="pill-group">
+      <button type="button" class="pill active barber-btn" onclick="pickBarber(this, 'Any barber')">Any barber (First available)</button>
+      <button type="button" class="pill barber-btn" onclick="pickBarber(this, 'Mohamed')">Mohamed (★ 4.9)</button>
+      <button type="button" class="pill barber-btn" onclick="pickBarber(this, 'Ahmed')">Ahmed (★ 4.8)</button>
+      <button type="button" class="pill" disabled style="opacity:0.5;">Karim (Off Duty)</button>
+    </div>
+
+    <div class="hero-card">
+      <div class="row-between">
+        <b id="summaryLabel">Select a service with Any barber</b>
+        <b id="totalText">0EGP</b>
+      </div>
+      <p id="errorMsg" class="error"></p>
+      <button class="btn-red" style="width: 100%;" onclick="goNext()">Continue to date & time</button>
+    </div>
+  </div>
+
+  <footer>Feature 2: Services & Barber Selection — Youssef Hossam (ID: 19002910)</footer>
+
+  <nav class="bottom-nav">
+    <a href="index.html">Home</a>
+    <a href="search.html" class="active">Explore</a>
+    <a href="appointments.html">Bookings</a>
+    <a href="bundles.html">Offers</a>
+  </nav>
+
+  <script>
+    let chosenBarber = "Any barber";
+    let total = 0;
+
+    function filterServices(cat, btn) {
+      document.querySelectorAll(".pill-group .pill").forEach((p, idx) => {
+        if (idx < 3) p.classList.remove("active");
+      });
+      btn.classList.add("active");
+      document.querySelectorAll(".service-item").forEach(item => {
+        item.style.display = (cat === "all" || item.dataset.cat === cat) ? "block" : "none";
+      });
+    }
+
+    function updateTotal() {
+      total = 0;
+      const names = [];
+      document.querySelectorAll(".srv").forEach(box => {
+        if (box.checked) {
+          total += Number(box.dataset.price);
+          names.push(box.dataset.name);
+        }
+      });
+      document.getElementById("totalText").textContent = total + "EGP";
+      const label = names.length ? names.join(" + ") : "Select a service";
+      document.getElementById("summaryLabel").textContent = `${label} with ${chosenBarber}`;
+    }
+
+    function pickBarber(btn, name) {
+      document.querySelectorAll(".barber-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      chosenBarber = name;
+      updateTotal();
+    }
+
+    function goNext() {
+      const selected = [];
+      document.querySelectorAll(".srv").forEach(box => {
+        if (box.checked) selected.push(box.dataset.name);
+      });
+
+      if (selected.length === 0) {
+        document.getElementById("errorMsg").textContent = "Please select at least one service";
+        return;
+      }
+
+      localStorage.setItem("ehla2ly_draft", JSON.stringify({
+        shop: "Beky Barber",
+        services: selected.join(" + "),
+        barber: chosenBarber,
+        total: total
+      }));
+      window.location.href = "booking.html";
+    }
+  </script>
+</body>
+</html>
