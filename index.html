@@ -3,164 +3,155 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ehla2ly - Find a barbershop</title>
+  <title>Ehla2ly - Home</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="top-header">
     <a href="index.html" class="brand">Ehla2ly</a>
     <div class="top-links">
+      <a href="search.html">Explore</a>
       <a href="services.html">Services</a>
       <a href="booking.html">Book Slot</a>
+      <a href="appointments.html">Bookings</a>
       <a href="reviews.html">Reviews</a>
-      <a href="index.html">‹ Back</a>
+      <a href="bundles.html">Offers</a>
+      <button id="currencyBtn" class="pill active" style="padding: 4px 10px; font-size: 12px;" onclick="toggleCurrency()">EGP ⇄ USD</button>
     </div>
   </header>
 
   <div class="container">
-    <h1>Find a barbershop</h1>
-    <p class="muted" style="margin-bottom: 10px;">Shops near you • 5th Settlement, New Cairo</p>
+    <h1>Home</h1>
+    <p class="muted" style="margin-bottom: 12px;">Find your next fresh cut</p>
+
+    <select aria-label="Location">
+      <option>Location: 5th Settlement, Cairo</option>
+      <option>Location: Downtown New Cairo</option>
+      <option>Location: North Teseen</option>
+      <option>Location: Narges</option>
+    </select>
+
+    <form action="search.html" method="get">
+      <input type="text" name="q" placeholder="Search barbershops or services">
+    </form>
+
+    <div class="hero-card">
+      <p style="font-size: 11px; font-weight: 800; letter-spacing: 0.05em; margin: 0 0 6px;">LOOK SHARP. FEEL GOOD.</p>
+      <h2 style="margin: 0 0 8px;">Your next great haircut starts here.</h2>
+      <p class="muted" style="margin: 0 0 14px;">Discover local barbers and book in minutes.</p>
+      <a href="search.html" class="btn-red" style="display: block;">Find a barbershop</a>
+    </div>
+
+    <h3 style="margin-bottom: 8px;">What are you looking for?</h3>
+    <div class="pill-group">
+      <a href="search.html?cat=haircut" class="pill active" style="text-decoration: none;">Haircut</a>
+      <a href="search.html?cat=beard" class="pill" style="text-decoration: none;">Beard</a>
+      <a href="search.html?cat=combo" class="pill" style="text-decoration: none;">Hair + beard</a>
+    </div>
+
+    <div class="row-between" style="margin: 18px 0 10px;">
+      <h3 style="margin: 0;">Recommended nearby</h3>
+      <a href="search.html" class="text-link">See all &rarr;</a>
+    </div>
 
     <div class="card">
-      <label>Area (e.g., Downtown, North Teseen, Narges):</label>
-      <input type="text" id="areaInput" placeholder="Search: Downtown">
-
-      <label>Max Price (EGP):</label>
-      <input type="number" id="priceInput" placeholder="e.g., 300">
-
-      <p id="errorMsg" class="error"></p>
-
-      <div class="pill-group">
-        <button class="pill active" onclick="filterShops()">Filters</button>
-        <button class="pill" onclick="sortTopRated()">Top rated</button>
-        <button class="pill" onclick="sortByPrice()">Price</button>
-        <button class="pill" onclick="resetShops()">Reset</button>
+      <div class="row-between">
+        <strong>Beky Barber</strong>
+        <span class="badge">&#9733; 4.8 (128)</span>
+      </div>
+      <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px; text-align: center; font-weight: 900; font-size: 18px; margin: 10px 0;">BEKY BARBER</div>
+      <p class="muted" style="margin: 0 0 8px;">0.8 mi &bull; Downtown</p>
+      <div class="row-between">
+        <strong data-egp="300">Haircuts from 300EGP</strong>
+        <a href="services.html?shop=beky" class="text-link">View shop &rarr;</a>
       </div>
     </div>
 
-    <div class="row-between" style="margin-bottom: 10px;">
-      <b id="countText">3 barbershops found</b>
-      <span class="muted">Sort: Nearest</span>
+    <div class="card">
+      <div class="row-between">
+        <strong>Mohamed &amp; Ramy</strong>
+        <span class="badge">&#9733; 4.7 (96)</span>
+      </div>
+      <div style="background: #0f172a; color: #ffffff; border-radius: 8px; padding: 18px; text-align: center; font-weight: 900; font-size: 18px; margin: 10px 0;">MOHAMED &amp; RAMY</div>
+      <p class="muted" style="margin: 0 0 8px;">1.2 mi &bull; North Teseen</p>
+      <div class="row-between">
+        <strong data-egp="300">Haircuts from 300EGP</strong>
+        <a href="services.html?shop=mr" class="text-link">View shop &rarr;</a>
+      </div>
     </div>
 
-    <div id="shopList"></div>
+    <div class="card">
+      <div class="row-between">
+        <strong>Hesham Rabie</strong>
+        <span class="badge">&#9733; 4.9 (84)</span>
+      </div>
+      <div style="background: #0f172a; color: #f97316; border-radius: 8px; padding: 18px; text-align: center; font-weight: 900; font-style: italic; font-size: 18px; margin: 10px 0;">HESHAM RABIE</div>
+      <p class="muted" style="margin: 0 0 8px;">1.6 mi &bull; Narges</p>
+      <div class="row-between">
+        <strong data-egp="350">Haircuts from 350EGP</strong>
+        <a href="services.html?shop=hesham" class="text-link">View shop &rarr;</a>
+      </div>
+    </div>
+
+    <div class="hero-card" style="margin-top: 16px;">
+      <h3 style="margin: 0 0 6px;">More style, less spend</h3>
+      <p id="bundlePromoText" class="muted" data-egp="50" style="margin: 0 0 10px;">Save 50EGP on a haircut + beard bundle.</p>
+      <a href="bundles.html" class="text-link">Explore bundles &amp; offers &rarr;</a>
+    </div>
+
+    <footer id="liveApiBadge">Loading live EGP/USD rate...</footer>
   </div>
 
-  <footer>Feature 1: Barbershop Search — Youssef Fahmy (ID: 19008168)</footer>
-
   <nav class="bottom-nav">
-    <a href="index.html">Home</a>
-    <a href="search.html" class="active">Explore</a>
+    <a href="index.html" class="active">Home</a>
+    <a href="search.html">Explore</a>
     <a href="appointments.html">Bookings</a>
     <a href="bundles.html">Offers</a>
   </nav>
 
   <script>
-    const shops = [
-      {
-        name: "Beky Barber",
-        area: "Downtown",
-        detail: "0.8 mi • Downtown",
-        price: 300,
-        rating: 4.8,
-        reviews: 128,
-        next: "10:30 AM",
-        image: "https://images.wuzzuf-data.net/files/company_logo/Bekky-Barber-Egypt-74003-1645188561-og.png",
-        bg: "#ffffff"
-      },
-      {
-        name: "Mohamed & Ramy",
-        area: "North Teseen",
-        detail: "1.2 mi • North Teseen",
-        price: 300,
-        rating: 4.7,
-        reviews: 96,
-        next: "11:00 AM",
-        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTxfOGqmx9zAJvAqYyDBMtEeUPqGLJk6IKpqhQIxoJKMN3doUEfKPvZy9v-&s=10",
-        bg: "#000000"
-      },
-      {
-        name: "Hesham Rabie",
-        area: "Narges",
-        detail: "1.6 mi • Narges",
-        price: 350,
-        rating: 4.9,
-        reviews: 84,
-        next: "12:15 PM",
-        image: "https://media.licdn.com/dms/image/v2/C4D03AQFAc53g2M5tiQ/profile-displayphoto-shrink_200_200/profile-displayphoto-shrink_200_200/0/1555429226238?e=2147483647&v=beta&t=LUdLaf1o241AsYncaaAY4KFSk73c7OXdNZFGtBE9UC8",
-        bg: "#000000"
+    let currentCurrency = localStorage.getItem("ehla2ly_currency") || "EGP";
+    let liveUsdRate = 0.02;
+
+    async function initCurrency() {
+      const badge = document.getElementById("liveApiBadge");
+      try {
+        const res = await fetch("https://open.er-api.com/v6/latest/EGP");
+        const data = await res.json();
+        if (data && data.rates && data.rates.USD) {
+          liveUsdRate = data.rates.USD;
+          badge.textContent = "Live Exchange Rate: 1 EGP = $" + liveUsdRate.toFixed(4) + " USD";
+        }
+      } catch (e) {
+        badge.textContent = "Exchange Rate: 1 EGP = $0.0200 USD";
       }
-    ];
+      applyCurrency();
+    }
 
-    let currentShops = [...shops];
+    function toggleCurrency() {
+      currentCurrency = currentCurrency === "EGP" ? "USD" : "EGP";
+      localStorage.setItem("ehla2ly_currency", currentCurrency);
+      applyCurrency();
+    }
 
-    function showShops(list) {
-      const box = document.getElementById("shopList");
-      const count = document.getElementById("countText");
-      box.innerHTML = "";
-      count.textContent = `${list.length} barbershops found`;
+    function applyCurrency() {
+      const btn = document.getElementById("currencyBtn");
+      btn.textContent = currentCurrency === "EGP" ? "EGP ⇄ USD" : "USD ⇄ EGP";
 
-      if (list.length === 0) {
-        box.innerHTML = "<p class='error'>No barbershops found in this area</p>";
-        return;
-      }
-
-      list.forEach(shop => {
-        box.innerHTML += `
-          <div class="card">
-            <img src="${shop.image}" alt="${shop.name}" style="width: 100%; height: 95px; object-fit: contain; background: ${shop.bg}; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 12px;">
-            <div class="row-between">
-              <h3>${shop.name}</h3>
-              <span>★ ${shop.rating} (${shop.reviews})</span>
-            </div>
-            <p class="muted">${shop.detail}</p>
-            <div class="row-between" style="margin-top: 10px;">
-              <span><b>From ${shop.price}EGP</b> • Next: ${shop.next}</span>
-              <a href="services.html" class="text-link">View shop →</a>
-            </div>
-          </div>
-        `;
+      document.querySelectorAll("[data-egp]").forEach(el => {
+        const egp = parseFloat(el.dataset.egp);
+        const formatted = currentCurrency === "EGP"
+          ? egp + "EGP"
+          : "$" + (egp * liveUsdRate).toFixed(2);
+        if (el.id === "bundlePromoText") {
+          el.textContent = "Save " + formatted + " on a haircut + beard bundle.";
+        } else {
+          el.textContent = "Haircuts from " + formatted;
+        }
       });
     }
 
-    function filterShops() {
-      const area = document.getElementById("areaInput").value.trim().toLowerCase();
-      const maxPrice = document.getElementById("priceInput").value.trim();
-      const error = document.getElementById("errorMsg");
-      error.textContent = "";
-
-      if (maxPrice !== "" && Number(maxPrice) < 0) {
-        error.textContent = "Enter a valid positive price";
-        return;
-      }
-
-      currentShops = shops.filter(s => {
-        const matchArea = s.area.toLowerCase().includes(area) || s.name.toLowerCase().includes(area);
-        const matchPrice = maxPrice === "" || s.price <= Number(maxPrice);
-        return matchArea && matchPrice;
-      });
-      showShops(currentShops);
-    }
-
-    function sortTopRated() {
-      currentShops.sort((a, b) => b.rating - a.rating);
-      showShops(currentShops);
-    }
-
-    function sortByPrice() {
-      currentShops.sort((a, b) => a.price - b.price);
-      showShops(currentShops);
-    }
-
-    function resetShops() {
-      document.getElementById("areaInput").value = "";
-      document.getElementById("priceInput").value = "";
-      document.getElementById("errorMsg").textContent = "";
-      currentShops = [...shops];
-      showShops(currentShops);
-    }
-
-    showShops(currentShops);
+    initCurrency();
   </script>
 </body>
 </html>
