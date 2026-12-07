@@ -1,36 +1,118 @@
-<div class="container">
-  <div class="card" style="margin-top: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-    <div>
-      <b>Live Currency Converter (EGP to USD)</b>
-      <p class="muted" id="rateText" style="margin: 4px 0 0 0;">Loading live rate...</p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ehla2ly - Home</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top-header">
+    <a href="index.html" class="brand">Ehla2ly</a>
+    <div class="top-links">
+      <a href="search.html">Explore</a>
+      <a href="services.html">Services</a>
+      <a href="booking.html">Book Slot</a>
+      <a href="appointments.html">Bookings</a>
+      <a href="reviews.html">Reviews</a>
+      <a href="bundles.html">Offers</a>
+      <button id="currencyBtn" onclick="toggleCurrency()" style="background: #b91c1c; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-weight: bold; cursor: pointer;">EGP (Switch to USD)</button>
     </div>
-    <div style="display: flex; gap: 8px; align-items: center;">
-      <input type="number" id="egpAmount" value="300" min="1" style="width: 100px; padding: 8px; border-radius: 8px; border: 1px solid #cbd5e1;">
-      <span id="usdResult" style="font-weight: bold; color: #b91c1c;">$6.00 USD</span>
+  </header>
+
+  <div class="container">
+    <div class="card" style="text-align: center; padding: 40px 20px;">
+      <h1>Book Your Next Cut in New Cairo</h1>
+      <p class="muted" style="margin: 12px 0 20px;">Compare top barbershops, pick your favorite barber, and reserve your slot in seconds.</p>
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <a href="search.html" class="btn">Explore Barbershops</a>
+        <a href="bundles.html" class="btn" style="background: #1e3a8a;">View Bundles</a>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 20px;">
+      <div class="row-between">
+        <div>
+          <h3>Featured Barbershops</h3>
+          <p class="muted">Starting from <b>300 EGP</b></p>
+        </div>
+        <span id="liveApiBadge" class="muted" style="font-size: 0.9rem;">Loading live EGP/USD rate...</span>
+      </div>
+
+      <div class="grid" style="margin-top: 16px;">
+        <div class="card">
+          <h4>Beky Barber</h4>
+          <p class="muted">Downtown New Cairo • Haircut from <b>300 EGP</b></p>
+          <a href="services.html" class="btn" style="margin-top: 10px; display: inline-block;">Book Now</a>
+        </div>
+        <div class="card">
+          <h4>Mohamed &amp; Ramy</h4>
+          <p class="muted">North Teseen • Haircut &amp; Beard from <b>350 EGP</b></p>
+          <a href="services.html" class="btn" style="margin-top: 10px; display: inline-block;">Book Now</a>
+        </div>
+        <div class="card">
+          <h4>Hesham Rabie</h4>
+          <p class="muted">Narges • Executive Grooming from <b>400 EGP</b></p>
+          <a href="services.html" class="btn" style="margin-top: 10px; display: inline-block;">Book Now</a>
+        </div>
+      </div>
     </div>
   </div>
-</div>
 
-<script>
-  let egpToUsdRate = 0.02;
+  <script>
+    let currentCurrency = localStorage.getItem("ehla2ly_currency") || "EGP";
+    let liveUsdRate = 0.02;
 
-  async function loadLiveRate() {
-    try {
-      const res = await fetch("https://open.er-api.com/v6/latest/EGP");
-      const data = await res.json();
-      egpToUsdRate = data.rates.USD;
-      document.getElementById("rateText").textContent = "Live Rate: 1 EGP = $" + egpToUsdRate.toFixed(4) + " USD";
-      convertCurrency();
-    } catch (err) {
-      document.getElementById("rateText").textContent = "Rate: 1 EGP = $0.0200 USD";
+    async function initCurrency() {
+      const badge = document.getElementById("liveApiBadge");
+      try {
+        const res = await fetch("https://open.er-api.com/v6/latest/EGP");
+        const data = await res.json();
+        if (data && data.rates && data.rates.USD) {
+          liveUsdRate = data.rates.USD;
+          if (badge) {
+            badge.textContent = "Live Exchange Rate: 1 EGP = $" + liveUsdRate.toFixed(4) + " USD";
+          }
+        }
+      } catch (e) {
+        if (badge) {
+          badge.textContent = "Exchange Rate: 1 EGP = $0.0200 USD";
+        }
+      }
+      applyCurrency();
     }
-  }
 
-  function convertCurrency() {
-    const egp = parseFloat(document.getElementById("egpAmount").value) || 0;
-    document.getElementById("usdResult").textContent = "$" + (egp * egpToUsdRate).toFixed(2) + " USD";
-  }
+    function toggleCurrency() {
+      currentCurrency = currentCurrency === "EGP" ? "USD" : "EGP";
+      localStorage.setItem("ehla2ly_currency", currentCurrency);
+      applyCurrency();
+    }
 
-  document.getElementById("egpAmount").addEventListener("input", convertCurrency);
-  loadLiveRate();
-</script>
+    function applyCurrency() {
+      const btn = document.getElementById("currencyBtn");
+      if (btn) {
+        btn.textContent = currentCurrency === "EGP" ? "EGP (Switch to USD)" : "USD (Switch to EGP)";
+      }
+
+      document.querySelectorAll("b, span, p, div").forEach(el => {
+        if (el.children.length === 0 && el.textContent.includes("EGP") && !el.dataset.egp && el.id !== "liveApiBadge") {
+          const match = el.textContent.match(/(\d+(?:\.\d+)?)\s*EGP/);
+          if (match) {
+            el.dataset.egp = match[1];
+            el.dataset.template = el.textContent.replace(match[0], "{PRICE}");
+          }
+        }
+        if (el.dataset.egp) {
+          const val = parseFloat(el.dataset.egp);
+          const formatted = currentCurrency === "EGP"
+            ? val + " EGP"
+            : "$" + (val * liveUsdRate).toFixed(2) + " USD";
+          el.textContent = el.dataset.template.replace("{PRICE}", formatted);
+        }
+      });
+    }
+
+    initCurrency();
+  </script>
+</body>
+</html>
