@@ -13,7 +13,6 @@
       <a href="services.html">Services</a>
       <a href="booking.html">Book Slot</a>
       <a href="reviews.html">Reviews</a>
-      <button id="currencyBtn" onclick="toggleCurrency()" style="background: #b91c1c; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-weight: 700; cursor: pointer;">EGP</button>
     </div>
   </header>
 
@@ -61,8 +60,6 @@
       <p class="muted" style="margin: 6px 0 10px;">Save 50EGP on a haircut + beard bundle.</p>
       <a href="bundles.html" class="text-link">Explore bundles & offers →</a>
     </div>
-
-    <p id="rateStatus" class="muted" style="text-align: center; font-size: 12px; margin-top: 12px;">Loading live EGP/USD rate...</p>
   </div>
 
   <footer>Ehla2ly — Team ID: 19008168 | BINF 301</footer>
@@ -79,54 +76,6 @@
       document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
       btn.classList.add("active");
     }
-
-    let currentCurrency = localStorage.getItem("ehla2ly_currency") || "EGP";
-    let liveUsdRate = 0.02;
-
-    async function loadExchangeRate() {
-      const status = document.getElementById("rateStatus");
-      try {
-        const res = await fetch("https://open.er-api.com/v6/latest/EGP");
-        const data = await res.json();
-        if (data && data.rates && data.rates.USD) {
-          liveUsdRate = data.rates.USD;
-          status.textContent = "Live Rate: 1 EGP = $" + liveUsdRate.toFixed(4) + " USD";
-        }
-      } catch (e) {
-        status.textContent = "Rate: 1 EGP = $0.0200 USD";
-      }
-      updatePrices();
-    }
-
-    function toggleCurrency() {
-      currentCurrency = currentCurrency === "EGP" ? "USD" : "EGP";
-      localStorage.setItem("ehla2ly_currency", currentCurrency);
-      updatePrices();
-    }
-
-    function updatePrices() {
-      const btn = document.getElementById("currencyBtn");
-      btn.textContent = currentCurrency;
-
-      document.querySelectorAll("b, p").forEach(el => {
-        if (el.children.length === 0 && el.textContent.includes("EGP") && !el.dataset.egp && el.id !== "rateStatus") {
-          const match = el.textContent.match(/(\d+(?:\.\d+)?)\s*EGP/);
-          if (match) {
-            el.dataset.egp = match[1];
-            el.dataset.template = el.textContent.replace(match[0], "{PRICE}");
-          }
-        }
-        if (el.dataset.egp) {
-          const val = parseFloat(el.dataset.egp);
-          const formatted = currentCurrency === "EGP"
-            ? val + "EGP"
-            : "$" + (val * liveUsdRate).toFixed(2) + " USD";
-          el.textContent = el.dataset.template.replace("{PRICE}", formatted);
-        }
-      });
-    }
-
-    loadExchangeRate();
   </script>
 </body>
 </html>
