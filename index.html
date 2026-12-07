@@ -10,109 +10,72 @@
   <header class="top-header">
     <a href="index.html" class="brand">Ehla2ly</a>
     <div class="top-links">
-      <a href="search.html">Explore</a>
       <a href="services.html">Services</a>
       <a href="booking.html">Book Slot</a>
-      <a href="appointments.html">Bookings</a>
       <a href="reviews.html">Reviews</a>
-      <a href="bundles.html">Offers</a>
-      <button id="currencyBtn" onclick="toggleCurrency()" style="background: #b91c1c; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-weight: bold; cursor: pointer;">EGP (Switch to USD)</button>
     </div>
   </header>
 
   <div class="container">
-    <div class="card" style="text-align: center; padding: 40px 20px;">
-      <h1>Book Your Next Cut in New Cairo</h1>
-      <p class="muted" style="margin: 12px 0 20px;">Compare top barbershops, pick your favorite barber, and reserve your slot in seconds.</p>
-      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-        <a href="search.html" class="btn">Explore Barbershops</a>
-        <a href="bundles.html" class="btn" style="background: #1e3a8a;">View Bundles</a>
+    <h1>Home</h1>
+    <p class="muted" style="margin-bottom: 12px;">Find your next fresh cut</p>
+
+    <input type="text" value="Location: 5th Settlement, Cairo" readonly>
+    <input type="text" id="homeSearch" placeholder="Search barbershops or services" onkeyup="if(event.key==='Enter') window.location.href='search.html'">
+
+    <div class="hero-card">
+      <p style="font-size: 12px; font-weight: 700; letter-spacing: 0.5px;">LOOK SHARP. FEEL GOOD.</p>
+      <h2 style="margin: 6px 0;">Your next great haircut starts here.</h2>
+      <p class="muted" style="margin-bottom: 12px;">Discover local barbers and book in minutes.</p>
+      <a href="search.html" class="btn-red" style="width: 100%;">Find a barbershop</a>
+    </div>
+
+    <h3>What are you looking for?</h3>
+    <div class="pill-group">
+      <button class="pill active" onclick="selectCategory(this)">Haircut</button>
+      <button class="pill" onclick="selectCategory(this)">Beard</button>
+      <button class="pill" onclick="selectCategory(this)">Hair + beard</button>
+    </div>
+
+    <div class="row-between" style="margin-top: 16px;">
+      <h3>Recommended nearby</h3>
+      <a href="search.html" class="text-link">See all →</a>
+    </div>
+
+    <div class="card">
+      <div class="row-between" style="margin-bottom: 10px;">
+        <h3>Beky Barber</h3>
+        <span>★ 4.8 (128)</span>
+      </div>
+      <img src="https://images.wuzzuf-data.net/files/company_logo/Bekky-Barber-Egypt-74003-1645188561-og.png" alt="Beky Barber" style="width: 100%; height: 95px; object-fit: contain; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 10px;">
+      <p class="muted">0.8 mi • Downtown</p>
+      <div class="row-between" style="margin-top: 10px;">
+        <b>Haircuts from 300EGP</b>
+        <a href="services.html" class="text-link">View shop →</a>
       </div>
     </div>
 
-    <div class="card" style="margin-top: 20px;">
-      <div class="row-between">
-        <div>
-          <h3>Featured Barbershops</h3>
-          <p class="muted">Starting from <b>300 EGP</b></p>
-        </div>
-        <span id="liveApiBadge" class="muted" style="font-size: 0.9rem;">Loading live EGP/USD rate...</span>
-      </div>
-
-      <div class="grid" style="margin-top: 16px;">
-        <div class="card">
-          <h4>Beky Barber</h4>
-          <p class="muted">Downtown New Cairo • Haircut from <b>300 EGP</b></p>
-          <a href="services.html" class="btn" style="margin-top: 10px; display: inline-block;">Book Now</a>
-        </div>
-        <div class="card">
-          <h4>Mohamed &amp; Ramy</h4>
-          <p class="muted">North Teseen • Haircut &amp; Beard from <b>350 EGP</b></p>
-          <a href="services.html" class="btn" style="margin-top: 10px; display: inline-block;">Book Now</a>
-        </div>
-        <div class="card">
-          <h4>Hesham Rabie</h4>
-          <p class="muted">Narges • Executive Grooming from <b>400 EGP</b></p>
-          <a href="services.html" class="btn" style="margin-top: 10px; display: inline-block;">Book Now</a>
-        </div>
-      </div>
+    <div class="hero-card">
+      <h3>More style, less spend</h3>
+      <p class="muted" style="margin: 6px 0 10px;">Save 50EGP on a haircut + beard bundle.</p>
+      <a href="bundles.html" class="text-link">Explore bundles & offers →</a>
     </div>
   </div>
 
+  <footer>Ehla2ly — Team ID: 19008168 | BINF 301</footer>
+
+  <nav class="bottom-nav">
+    <a href="index.html" class="active">Home</a>
+    <a href="search.html">Explore</a>
+    <a href="appointments.html">Bookings</a>
+    <a href="bundles.html">Offers</a>
+  </nav>
+
   <script>
-    let currentCurrency = localStorage.getItem("ehla2ly_currency") || "EGP";
-    let liveUsdRate = 0.02;
-
-    async function initCurrency() {
-      const badge = document.getElementById("liveApiBadge");
-      try {
-        const res = await fetch("https://open.er-api.com/v6/latest/EGP");
-        const data = await res.json();
-        if (data && data.rates && data.rates.USD) {
-          liveUsdRate = data.rates.USD;
-          if (badge) {
-            badge.textContent = "Live Exchange Rate: 1 EGP = $" + liveUsdRate.toFixed(4) + " USD";
-          }
-        }
-      } catch (e) {
-        if (badge) {
-          badge.textContent = "Exchange Rate: 1 EGP = $0.0200 USD";
-        }
-      }
-      applyCurrency();
+    function selectCategory(btn) {
+      document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
     }
-
-    function toggleCurrency() {
-      currentCurrency = currentCurrency === "EGP" ? "USD" : "EGP";
-      localStorage.setItem("ehla2ly_currency", currentCurrency);
-      applyCurrency();
-    }
-
-    function applyCurrency() {
-      const btn = document.getElementById("currencyBtn");
-      if (btn) {
-        btn.textContent = currentCurrency === "EGP" ? "EGP (Switch to USD)" : "USD (Switch to EGP)";
-      }
-
-      document.querySelectorAll("b, span, p, div").forEach(el => {
-        if (el.children.length === 0 && el.textContent.includes("EGP") && !el.dataset.egp && el.id !== "liveApiBadge") {
-          const match = el.textContent.match(/(\d+(?:\.\d+)?)\s*EGP/);
-          if (match) {
-            el.dataset.egp = match[1];
-            el.dataset.template = el.textContent.replace(match[0], "{PRICE}");
-          }
-        }
-        if (el.dataset.egp) {
-          const val = parseFloat(el.dataset.egp);
-          const formatted = currentCurrency === "EGP"
-            ? val + " EGP"
-            : "$" + (val * liveUsdRate).toFixed(2) + " USD";
-          el.textContent = el.dataset.template.replace("{PRICE}", formatted);
-        }
-      });
-    }
-
-    initCurrency();
   </script>
 </body>
 </html>
